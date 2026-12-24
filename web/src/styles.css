@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The CNL Drive design system (shadcn "new-york", neutral, blue primary).
+   Same values as before, written in hexadecimal: the last browsers of Windows 7 (Chrome 109) do not know oklch() nor color-mix(),
+   and Tailwind can only prepare the transparent variants (bg-primary/10…) when the values are written here directly. */
+@theme {
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --font-mono: "Consolas", "Menlo", monospace;
+  --color-background: #ffffff;
+  --color-foreground: #09090b;
+  --color-card: #ffffff;
+  --color-card-foreground: #09090b;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #09090b;
+  --color-primary: #2b7fff;
+  --color-primary-foreground: #eff6ff;
+  --color-secondary: #f4f4f5;
+  --color-secondary-foreground: #18181b;
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #71717b;
+  --color-accent: #f4f4f5;
+  --color-accent-foreground: #18181b;
+  --color-destructive: #e7000b;
+  --color-destructive-foreground: #eff6ff;
+  --color-border: #e4e4e7;
+  --color-input: #e4e4e7;
+  --color-ring: #2b7fff;
+  --color-sidebar: #fafafa;
+  --color-sidebar-foreground: #09090b;
+  --color-sidebar-primary: #2b7fff;
+  --color-sidebar-primary-foreground: #eff6ff;
+  --color-sidebar-accent: #f4f4f5;
+  --color-sidebar-accent-foreground: #18181b;
+  --color-sidebar-border: #e4e4e7;
+  --color-sidebar-ring: #2b7fff;
+  /* The few Tailwind colours used by the components. */
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bedbff;
+  --color-blue-300: #8ec5ff;
+  --color-blue-600: #155dfc;
+  --color-blue-700: #1447e6;
+  --color-blue-800: #193cb8;
+  --color-blue-900: #1c398e;
+  --color-green-50: #f0fdf4;
+  --color-green-200: #b9f8cf;
+  --color-green-600: #00a63e;
+  --color-green-800: #016630;
+  --color-amber-50: #fffbeb;
+  --color-amber-200: #fee685;
+  --color-amber-600: #e17100;
+  --color-amber-900: #7b3306;
+  --color-yellow-200: #fff085;
+  --color-red-50: #fef2f2;
+  --color-red-600: #e7000b;
+  --color-violet-50: #f5f3ff;
+  --color-violet-600: #7f22fe;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-size: 16px;
+  }
+  html[data-size="grand"] {
+    font-size: 17.5px;
+  }
+  html[data-size="tres-grand"] {
+    font-size: 19.5px;
+  }
+  body {
+    @apply bg-background text-foreground text-sm antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    margin-left: auto;
+  }
+  mark {
+    @apply rounded-[2px] bg-yellow-200 text-inherit;
+  }
+}
+
+/* While a document is open, the page behind is not drawn. */
+.reading {
+  overflow: hidden;
+}
+.reading .app {
+  visibility: hidden;
+}
+
+#print {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 0;
+  }
+  html,
+  body {
+    height: 100%;
+    background: #fff;
+  }
+  body > *:not(#print) {
+    /* biome-ignore lint/complexity/noImportantStyles: stronger than any class of the page, only on paper */
+    display: none !important;
+  }
+  #print {
+    display: block;
+    height: 100%;
+  }
+  #print > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 6mm;
+    break-after: page;
+    break-inside: avoid;
+  }
+  #print > div:last-child {
+    break-after: auto;
+  }
+  #print img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  #print pre {
+    margin: 0;
+    padding: 15mm;
+    font: 11pt / 1.5 var(--font-sans);
+    white-space: pre-wrap;
+  }
+}
