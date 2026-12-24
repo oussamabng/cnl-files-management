@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      mineures: { update-types: [minor, patch] }
+    ignore:
+      # Versions choisies pour les navigateurs de Windows 7 (voir docs/ARCHITECTURE.md).
+      - { dependency-name: pdfjs-dist, update-types: ["version-update:semver-major"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

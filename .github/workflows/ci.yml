@@ -1,0 +1,88 @@
+name: Vérifications
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Les actions sont désignées par leur empreinte et non par leur version : personne ne peut les changer sans que cela se voie.
+jobs:
+  qualite:
+    name: Types, style, code inutile, dépendances
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm audit
+
+  serveur:
+    name: Serveur (${{ matrix.os }}, Node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 22.18.0 }
+          - { os: ubuntu-latest, node: 26 }
+          - { os: windows-latest, node: 26 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: "${{ matrix.node }}", cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  ancienne-version:
+    name: Reprise de l'ancienne version (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: essai }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: node --test tests/server/legacy.test.ts
+        env: { LEGACY_PG: "postgresql://postgres:essai@127.0.0.1:5432/postgres" }
+
+  navigateur:
+    name: Parcours dans un navigateur
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm run build
+      - run: npm run test:e2e
+
+  windows:
+    name: Installation sur Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm run package:windows
+      - name: Installer, utiliser, mettre à jour, retirer
+        shell: powershell
+        run: |
+          try { ./tests/windows/installation.ps1 -Paquet (Get-Item release/CNL-Drive-*.zip).FullName }
+          catch { Write-Output "::error::$_ $($_.ScriptStackTrace -replace '\r?\n', ' | ')"; exit 1 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: CNL-Drive-windows
+          path: release/CNL-Drive-*
