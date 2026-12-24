@@ -1,0 +1,30 @@
+# systemd : /etc/systemd/system/cnl-drive.service (voir docs/INSTALLATION.md)
+[Unit]
+Description=CNL Drive
+After=network.target
+
+[Service]
+User=cnl-drive
+WorkingDirectory=/opt/cnl-drive
+ExecStart=/usr/bin/node server.mjs start --config /etc/cnl-drive.env
+Restart=always
+RestartSec=5
+StateDirectory=cnl-drive
+UMask=0077
+
+# Le service ne voit et ne change que ce dont il a besoin.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
