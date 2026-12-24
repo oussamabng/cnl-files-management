@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": ["scripts/*.{ts,mjs}", "tests/**/*.{test,spec}.ts"],
+  "ignoreBinaries": ["openssl"],
+  // The design system is kept complete: a component may offer more than what is used today.
+  "ignoreIssues": { "web/src/components/ui/**": ["exports"] }
+}

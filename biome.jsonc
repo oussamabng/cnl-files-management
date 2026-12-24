@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": { "includes": ["**", "!dist", "!release", "!data", "!test-results", "!playwright-report", "!package-lock.json"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 130 },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        // Each effect lists what must start it again, not everything it reads: with the full list, typing would reload the page.
+        "useExhaustiveDependencies": "off"
+      },
+      "a11y": {
+        // <fieldset> and <section> bring their own look; the roles say the same thing to a screen reader.
+        "useSemanticElements": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // The design system (shadcn/ui), kept as its authors publish it so that it can be updated.
+      "includes": ["web/src/components/ui/**"],
+      "linter": {
+        "rules": {
+          "a11y": { "useFocusableInteractive": "off" },
+          "correctness": { "noComponentHookFactories": "off" },
+          "suspicious": { "noArrayIndexKey": "off", "noDocumentCookie": "off" }
+        }
+      }
+    }
+  ]
+}
