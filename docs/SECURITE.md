@@ -98,7 +98,7 @@ Vérifié sur un vrai Windows à chaque modification : [installation.ps1](../tes
 ### Fabrication
 
 - 5 bibliothèques pour le serveur, versions fixées par `package-lock.json`, installées sans exécuter leurs scripts.
-- `npm audit` à chaque modification, propositions de mise à jour par Dependabot.
+- `npm audit` à chaque modification. Entre deux modifications, le relancer chaque mois : `npm audit`, puis `npm update` si besoin.
 - Le moteur Node.js du ZIP est comparé à l'empreinte publiée par nodejs.org.
 - Les actions GitHub sont désignées par leur empreinte, avec un accès en lecture seule au dépôt.
 
