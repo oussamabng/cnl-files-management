@@ -125,6 +125,9 @@ test("sauvegarder puis importer ailleurs : tout revient à l'identique", async (
     assert.equal(back.state, "done", back.error);
     assert.equal((await c.ok("GET", "/api/files")).total, 4);
 
+    const [x, y] = [await c.job("/api/backups"), await c.job("/api/backups")];
+    assert.notEqual(x.result.name, y.result.name, "deux sauvegardes dans la même seconde sont gardées toutes les deux");
+
     // A damaged document changes nothing.
     const broken = Buffer.from(zip);
     const middle = Math.floor(broken.length / 2);

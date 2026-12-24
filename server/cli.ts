@@ -4,7 +4,6 @@ import { SUPER_ADMIN } from "../shared/permissions.ts";
 import { type App, openApp } from "./app.ts";
 import { exportBackup } from "./backup/export.ts";
 import { importSnapshot } from "./backup/import.ts";
-import { backupName } from "./backup/library.ts";
 import { summary } from "./backup/snapshot.ts";
 import type { Config } from "./config.ts";
 import { now, one, run } from "./db/query.ts";
@@ -118,7 +117,7 @@ export async function runCommand(config: Config, command: string, args: string[]
   const commands: Record<string, (app: App) => Promise<unknown>> = {
     "import-legacy": (app) => importLegacy(app, { dir: option("--dir"), yes: args.includes("--yes") }),
     async backup(app) {
-      const result = await exportBackup(app.db, app.docsDir, app.library.dir, backupName("manual"), live);
+      const result = await exportBackup(app.db, app.docsDir, app.library.dir, "manual", live);
       setSetting(app.db, "last_backup", now());
       app.audit.system("backup.create", result.name);
       say(`\nSauvegarde terminée et vérifiée : ${result.name} (${result.files} fichiers)`);

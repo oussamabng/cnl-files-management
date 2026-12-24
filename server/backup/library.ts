@@ -1,6 +1,6 @@
 // The backups kept on the server, all in one folder chosen by whoever installed it (CNL_BACKUP_DIR).
 // A name coming from the network is only used if it is exactly one of the files listed here.
-import { mkdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, statSync } from "node:fs";
 import { readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { ApiError } from "../http/errors.ts";
@@ -15,9 +15,16 @@ const NAME = /^(Sauvegarde automatique|Sauvegarde|Copie de sécurité) \d{4}-\d{
 
 const two = (n: number) => String(n).padStart(2, "0");
 /** "Sauvegarde 2026-12-24 14h05m09.zip", in the time of the server. */
-export function backupName(kind: BackupKind, d = new Date()): string {
+function backupName(kind: BackupKind, d: Date): string {
   const day = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   return `${PREFIX[kind]} ${day} ${two(d.getHours())}h${two(d.getMinutes())}m${two(d.getSeconds())}.zip`;
+}
+/** Two backups in the same second must not replace each other. */
+export function freeBackupName(dir: string, kind: BackupKind): string {
+  for (let at = Date.now(); ; at += 1000) {
+    const name = backupName(kind, new Date(at));
+    if (!existsSync(join(dir, name))) return name;
+  }
 }
 const kindOf = (name: string): BackupKind =>
   name.startsWith(PREFIX.auto) ? "auto" : name.startsWith(PREFIX.safety) ? "safety" : "manual";

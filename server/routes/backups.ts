@@ -7,7 +7,6 @@ import { pipeline } from "node:stream";
 import type { App } from "../app.ts";
 import { exportBackup } from "../backup/export.ts";
 import { importSnapshot, type Mode } from "../backup/import.ts";
-import { backupName } from "../backup/library.ts";
 import { openBackup } from "../backup/open.ts";
 import { summary } from "../backup/snapshot.ts";
 import { count, exists, now } from "../db/query.ts";
@@ -42,7 +41,7 @@ export function backupRoutes(r: Router, app: App, maintenance: Maintenance): voi
   r.on("POST", "/api/backups", "DATA_MANAGE", (c) => {
     const { user, ip } = c;
     return jobs.start("backup", async (progress) => {
-      const result = await exportBackup(db, docsDir, library.dir, backupName("manual"), progress);
+      const result = await exportBackup(db, docsDir, library.dir, "manual", progress);
       setSetting(db, "last_backup", now());
       audit.write({ user, ip }, "backup.create", result.name);
       return result;
@@ -154,7 +153,7 @@ export function backupRoutes(r: Router, app: App, maintenance: Maintenance): voi
   async function safetyCopy(progress: Progress): Promise<string | null> {
     if (!exists(db, "SELECT 1 FROM files LIMIT 1")) return null;
     const step: Progress = (_step, done, total) => progress("Copie de sécurité de vos données actuelles", done, total);
-    return (await exportBackup(db, docsDir, library.dir, backupName("safety"), step)).name;
+    return (await exportBackup(db, docsDir, library.dir, "safety", step)).name;
   }
 
   r.on("GET", "/api/jobs/:id", "public", (c) => {

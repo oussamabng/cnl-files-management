@@ -37,11 +37,11 @@ const PROGRAM =
   /\.(exe|msi|msp|bat|cmd|com|scr|pif|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|hta|lnk|url|reg|jar|cpl|msc|inf|dll|sys|appx|msix|application|gadget|scf|iso|img|vhdx?|chm|sh|app|dmg|pkg)$/i;
 export const isProgram = (name: string) => PROGRAM.test(name.trim());
 
-/** Windows refuses to rename a file that an antivirus is still reading: try again for a few seconds. */
-export async function renameSafely(from: string, to: string): Promise<void> {
+/** Windows refuses to open or rename a file that an antivirus is still reading: try again for a few seconds. */
+async function patiently<T>(work: () => Promise<T>): Promise<T> {
   for (let i = 0; ; i++) {
     try {
-      return await rename(from, to);
+      return await work();
     } catch (e) {
       if (i >= 12 || !["EPERM", "EACCES", "EBUSY"].includes(codeOf(e) ?? "")) throw e;
       await new Promise((r) => setTimeout(r, 50 * (i + 1)));
@@ -49,9 +49,11 @@ export async function renameSafely(from: string, to: string): Promise<void> {
   }
 }
 
+export const renameSafely = (from: string, to: string) => patiently(() => rename(from, to));
+
 /** Waits until the system has really written the file, so that a power cut cannot leave it half empty. */
 export async function flush(path: string): Promise<void> {
-  const file = await open(path, "r+");
+  const file = await patiently(() => open(path, "r+"));
   try {
     await file.sync();
   } finally {

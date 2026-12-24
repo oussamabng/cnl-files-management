@@ -3,7 +3,6 @@ import { readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { App } from "./app.ts";
 import { exportBackup } from "./backup/export.ts";
-import { backupName } from "./backup/library.ts";
 import { all, DAY, daysAgo, exists, now, run } from "./db/query.ts";
 import type { TrashRow } from "./db/rows.ts";
 import { getSetting, setSetting } from "./db/settings.ts";
@@ -49,7 +48,7 @@ export function createMaintenance(app: App) {
 
   async function backup() {
     const job = app.jobs.start("backup", async (progress) => {
-      const result = await exportBackup(app.db, app.docsDir, app.library.dir, backupName("auto"), progress);
+      const result = await exportBackup(app.db, app.docsDir, app.library.dir, "auto", progress);
       setSetting(app.db, "auto_last", now());
       setSetting(app.db, "last_backup", now());
       setSetting(app.db, "auto_error", "");

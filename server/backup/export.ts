@@ -15,6 +15,7 @@ import type { Progress } from "../jobs.ts";
 import { UserError } from "../problems.ts";
 import { ensureSpace, flush, renameSafely, safeName, uniquePaths } from "../storage/documents.ts";
 import { FORMAT, FORMAT_VERSION, INFO } from "./format.ts";
+import { type BackupKind, freeBackupName } from "./library.ts";
 import { openBackup } from "./open.ts";
 import type { SnapFile, SnapNode, Snapshot } from "./snapshot.ts";
 
@@ -106,7 +107,7 @@ export async function exportBackup(
   db: DB,
   docsDir: string,
   dir: string,
-  name: string,
+  kind: BackupKind,
   progress: Progress,
 ): Promise<BackupResult> {
   const { snapshot, entries } = await readSnapshot(db, docsDir);
@@ -127,6 +128,7 @@ export async function exportBackup(
       done(null, chunk);
     },
   });
+  const name = freeBackupName(dir, kind);
   const target = join(dir, name);
   const partial = `${target}.en-cours`;
   try {

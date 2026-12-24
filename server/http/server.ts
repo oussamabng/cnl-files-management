@@ -100,7 +100,7 @@ export function createHttpServer(app: App, router: Router) {
   };
   // The description of a document travels in a header, and accents take more room there: 64 KB instead of 16.
   // No limit on the whole request, because a large file on a slow network takes long, but a silent connection is closed.
-  const limits = { maxHeaderSize: 65_536, headersTimeout: 30_000, requestTimeout: 0 };
+  const limits = { maxHeaderSize: 65_536, headersTimeout: 30_000, requestTimeout: 0, keepAliveTimeout: IDLE };
   const server = config.tls
     ? createHttps({ ...limits, ...config.tls, minVersion: "TLSv1.2" }, handle)
     : createHttp(limits, handle);

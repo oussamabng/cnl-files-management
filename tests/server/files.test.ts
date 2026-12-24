@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { daysAgo, now, run } from "../../server/db/query.ts";
+import { daysAgo, now, run, tx } from "../../server/db/query.ts";
 import { type Any, type Server, withServer } from "./helpers.ts";
 
 const stored = (a: Server) => readdirSync(join(a.dir, "documents")).length;
@@ -168,16 +168,18 @@ test(
 test(
   "recherche préparée petit à petit, même si des documents arrivent pendant ce temps",
   withServer(async (a) => {
-    for (let i = 0; i < 600; i++)
-      run(
-        a.db,
-        "INSERT INTO files VALUES (?, ?, ?, NULL, NULL, NULL, NULL, 0, NULL, ?, ?)",
-        `id${i}`,
-        `Lot ${i}.pdf`,
-        `Objet ${i}`,
-        now(),
-        now(),
-      );
+    tx(a.db, () => {
+      for (let i = 0; i < 600; i++)
+        run(
+          a.db,
+          "INSERT INTO files VALUES (?, ?, ?, NULL, NULL, NULL, NULL, 0, NULL, ?, ?)",
+          `id${i}`,
+          `Lot ${i}.pdf`,
+          `Objet ${i}`,
+          now(),
+          now(),
+        );
+    });
     const ready = a.app.search.warmUp();
     await a.add({ name: "Arrivé pendant.pdf" });
     run(a.db, "UPDATE files SET objet = 'Changé' WHERE id = 'id3'");
