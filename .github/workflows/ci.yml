@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  TEST_REPORT: "--test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tests/github-reporter.mjs --test-reporter-destination=stderr"
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -37,7 +39,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: "${{ matrix.node }}", cache: npm }
       - run: npm ci --ignore-scripts
-      - run: npm test
+      - run: npm test -- ${{ env.TEST_REPORT }}
 
   ancienne-version:
     name: Reprise de l'ancienne version (PostgreSQL)
@@ -53,7 +55,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci --ignore-scripts
-      - run: node --test tests/server/legacy.test.ts
+      - run: node --test ${{ env.TEST_REPORT }} tests/server/legacy.test.ts
         env: { LEGACY_PG: "postgresql://postgres:essai@127.0.0.1:5432/postgres" }
 
   navigateur:

@@ -15,7 +15,7 @@
     "start": "node dist/server.mjs start",
     "check": "tsc --noEmit && biome check . && knip",
     "format": "biome check --write .",
-    "test": "node --test --test-timeout=120000 \"tests/server/*.test.ts\"",
+    "test": "node --test --test-timeout=120000",
     "test:e2e": "playwright test",
     "demo": "node scripts/demo.ts",
     "test:load": "node scripts/load-test.ts",
